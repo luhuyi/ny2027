@@ -60,23 +60,9 @@
   .flash-card.v5 .fc-main{font-size:clamp(54px,16vw,92px);color:#fff3e6;text-shadow:0 0 30px rgba(255,95,149,.9),5px 6px 0 #ff5f95}
   .flash-card.v6 .fc-main{font-size:clamp(54px,16vw,92px);color:#ffe14d;text-shadow:0 0 34px rgba(255,210,80,.85),5px 6px 0 #b8395a}
   .flash-card.v7 .fc-main{font-size:clamp(46px,13.5vw,80px);color:#fff3d9;text-shadow:0 0 36px rgba(255,180,110,.8),5px 6px 0 rgba(255,95,149,.9)}
-
-  /* ---------- boss smash ---------- */
-  #bossWrap{position:absolute;inset:0}
-  .boss-hint{position:absolute;top:calc(env(safe-area-inset-top,0px) + 9vh);left:0;right:0;text-align:center;font-size:15.5px;font-weight:700;letter-spacing:.14em;color:#ffeccf;text-shadow:0 2px 12px rgba(0,0,0,.65)}
-  .boss-hint b{color:var(--yellow)}
-  .boss-arena{position:absolute;left:0;right:0;top:14vh;bottom:45vh}
-  .boss{position:absolute;pointer-events:auto;cursor:pointer;width:106px;height:106px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 28%,#fff8ea,#ffe3c2 55%,#ffc79a);box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 0 4px rgba(255,255,255,.22),0 0 28px rgba(255,150,120,.35);display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);transition:transform .24s cubic-bezier(.5,-0.4,.7,1),opacity .24s ease;color:#3c1e24}
-  .boss-inner{display:flex;flex-direction:column;align-items:center;gap:2px;animation:bossBob 1.5s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
-  .boss .be{font-size:30px;line-height:1}
-  .boss .bn{font-size:15px;font-weight:800;letter-spacing:.05em}
-  @keyframes bossBob{from{transform:translateY(-7px) rotate(-5deg)}to{transform:translateY(8px) rotate(5deg)}}
-  .boss.dead{transform:translate(-50%,-50%) scale(0) rotate(150deg);opacity:0;pointer-events:none}
-  .boss:focus-visible{outline:3px solid #fff;outline-offset:3px}
-  .pop-text{position:absolute;font-weight:800;font-size:16px;color:var(--yellow);text-shadow:3px 0 0 #140a24,-3px 0 0 #140a24,0 3px 0 #140a24,0 -3px 0 #140a24;animation:riseFade .75s ease-out forwards;pointer-events:none;white-space:nowrap;z-index:3}
-  @keyframes riseFade{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}18%{opacity:1;transform:translate(-50%,-80%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-220%) scale(1)}}
-  .conf{position:absolute;font-size:16px;font-weight:900;pointer-events:none;animation:confFly .75s cubic-bezier(.15,.85,.35,1) forwards;z-index:3}
-  @keyframes confFly{0%{opacity:1;transform:translate(-50%,-50%) scale(.6) rotate(0)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1) rotate(var(--r))}}
+  .flash-card.v8 .fc-img{display:block;width:min(52vw,230px);max-height:50vh;object-fit:cover;border-radius:16px;border:6px solid #fffdf8;box-shadow:0 16px 46px rgba(0,0,0,.55),0 0 0 1px rgba(180,140,90,.3);transform:rotate(-2.5deg);animation:imgWob 1.5s ease-in-out infinite alternate}
+  @keyframes imgWob{from{transform:rotate(-3.2deg) translateY(-3px) scale(1)}to{transform:rotate(1.8deg) translateY(4px) scale(1.025)}}
+  .flash-card.v8 .fc-sub{margin-top:22px;font-family:var(--serif);font-size:clamp(18px,5.4vw,23px);font-weight:700;letter-spacing:.12em;color:#fff6e2;text-shadow:0 0 18px rgba(255,120,160,.85),3px 3px 0 #b8395a}
 
   /* ---------- HUD ---------- */
   #hud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:0;right:0;text-align:center;opacity:0;transform:translateY(-8px);transition:opacity .6s ease .1s,transform .6s ease .1s}
@@ -143,9 +129,6 @@
     .postcard{flex-basis:34%}
     .letter p{font-size:12px;line-height:1.8}
     .letter h2{font-size:15px;letter-spacing:0}
-    .boss{width:92px;height:92px}
-    .boss .be{font-size:26px}
-    .boss .bn{font-size:13.5px}
   }
   @media (prefers-reduced-motion:reduce){
     .intro-title span,.btn-start,.cd-time i{animation:none}
@@ -166,11 +149,7 @@
 
   <section id="flash" class="hidden">
     <div class="flash-stage" id="flashStage">
-      <div class="flash-card" id="flashCard"><span class="fc-main" id="fcMain"></span><span class="fc-sub" id="fcSub"></span></div>
-    </div>
-    <div id="bossWrap" class="hidden">
-      <div class="boss-hint" id="bossHint">点一点，把<b>期末 boss</b> 拍飞！</div>
-      <div class="boss-arena" id="bossArena"></div>
+      <div class="flash-card" id="flashCard"><img id="fcImg" class="fc-img hidden" alt="今天也要开心鸭"><span class="fc-main" id="fcMain"></span><span class="fc-sub" id="fcSub"></span></div>
     </div>
   </section>
 
@@ -224,32 +203,24 @@ var COPY = {
   hint: '轻点夜空，放一朵烟花',
   finYear: '2027',
   finSub: '新 年 快 乐',
-  // 快闪（v: 0 大字年 / 1-4 期末boss印章 / 5 退散 / 6 击败 / 7 跨年）
+  // 快闪（v: 0 大字年 / 1-4 彩色印章 / 5 白粉 / 7 跨年 / 8 手绘合照卡）
   flash: [
-    { main: '2026', sub: '只剩最后一晚', v: 0, dur: 920 },
-    { main: '期末周？', sub: '', v: 1, dur: 560, stamp: true },
-    { main: 'ddl？', sub: '', v: 2, dur: 520, stamp: true },
-    { main: '论文？', sub: '', v: 3, dur: 520, stamp: true },
-    { main: '早八？', sub: '', v: 4, dur: 580, stamp: true },
-    { main: '全都退散！', sub: '', v: 5, dur: 820 }
+    { main: '2026', sub: '只剩最后一晚', v: 0, dur: 900 },
+    { main: '把不开心', sub: '', v: 1, dur: 560, stamp: true },
+    { main: '统统留在', sub: '', v: 2, dur: 560, stamp: true },
+    { main: '今年！', sub: '', v: 3, dur: 600, stamp: true },
+    { main: '', sub: '今天也要开心鸭！', v: 8, dur: 1700, img: true },
+    { main: '今晚——', sub: '', v: 5, dur: 850 },
+    { main: '跨 年 ！', sub: '2026 → 2027', v: 7, dur: 1600 }
   ],
-  bosses: [
-    { emoji: '📚', name: '期末周' },
-    { emoji: '📝', name: 'ddl' },
-    { emoji: '📄', name: '论文' },
-    { emoji: '⏰', name: '早八' }
-  ],
-  bossHint: '点一点，把<b>期末 boss</b> 拍飞！',
-  bossAllDown: { main: '全部击败！', sub: '期末 boss 已清空', v: 6, dur: 1000 },
-  bossTimeUp: { main: '烟花清场！', sub: '剩下的交给烟花', v: 6, dur: 900 },
-  flashOutro: { main: '今晚，先跨年！', sub: '2026 → 2027', v: 7, dur: 1500 },
-  // 结尾明信片
+  // 结尾明信片（祝福环节）
   letter: {
     greet: '，新年快乐',
     lines: [
       '从认识的第七天，',
       '刚好走进 2027。',
-      '期末 boss 我陪你打，',
+      '期末顺顺利利，',
+      '会的都考，蒙的都对。',
       '下学期开学，',
       '把今晚的烟花补成真的。',
       '不急着回我，先好好休息。'
@@ -259,7 +230,7 @@ var COPY = {
   postcardCap: '2026.12.31 — 2027.01.01',
   replay: '↻ 再看一遍',
   // 戳小人时的气泡
-  bubblesHim: ['冲鸭♡', '新年快乐！', '跨年啦！'],
+  bubblesHim: ['冲鸭♡', '跨年快乐！', '一起跨年！'],
   bubblesHer: ['新年快乐♡', '要开心鸭♡', '一起跨年！']
 };
 
@@ -286,9 +257,8 @@ var reduceQuery = q.get('reduce') === '1' || (window.matchMedia && window.matchM
 var quality = reduceQuery ? 0.45 : 1;
 
 var state = {
-  stage: 'intro',          // intro | flash | boss | show | finale | card
+  stage: 'intro',          // intro | flash | show | finale | card
   reduce: reduceQuery,
-  bossesCleared: 0,
   flashA: 0,               // white flash overlay
   topBandOnly: false,
   cardShown: false,
@@ -315,7 +285,6 @@ function applyCopy() {
   el('hint').textContent = COPY.hint;
   el('finYear').textContent = COPY.finYear;
   el('finSub').textContent = COPY.finSub;
-  el('bossHint').innerHTML = COPY.bossHint;
   el('duoCap').textContent = COPY.postcardCap;
   el('replay').textContent = COPY.replay;
   el('duoImg').src = IMG_DUO;
@@ -764,11 +733,11 @@ function setCharTargets() {
     chars[0].tx = W * 0.25; chars[0].ty = H * 1.10; chars[0].th = H * 0.33; chars[0].tLean = 0;
     chars[1].tx = W * 0.735; chars[1].ty = H * 1.085; chars[1].th = H * 0.30; chars[1].tLean = 0;
   } else if (s === 'finale' || s === 'card') {
-    chars[0].tx = W * 0.415; chars[0].ty = H * 0.775; chars[0].th = H * 0.315; chars[0].tLean = 0.055;
-    chars[1].tx = W * 0.615; chars[1].ty = H * 0.75; chars[1].th = H * 0.255; chars[1].tLean = -0.06;
+    chars[0].tx = W * 0.43; chars[0].ty = H * 0.765; chars[0].th = H * 0.315; chars[0].tLean = 0.06;
+    chars[1].tx = W * 0.585; chars[1].ty = H * 0.735; chars[1].th = H * 0.255; chars[1].tLean = -0.075;
   } else {
-    chars[0].tx = W * 0.265; chars[0].ty = H * 0.825; chars[0].th = H * 0.315; chars[0].tLean = 0;
-    chars[1].tx = W * 0.74; chars[1].ty = H * 0.825; chars[1].th = H * 0.255; chars[1].tLean = 0;
+    chars[0].tx = W * 0.405; chars[0].ty = H * 0.805; chars[0].th = H * 0.315; chars[0].tLean = 0.03;
+    chars[1].tx = W * 0.60; chars[1].ty = H * 0.795; chars[1].th = H * 0.255; chars[1].tLean = -0.04;
   }
 }
 function charRect(c) {
@@ -796,7 +765,7 @@ function showBubble(c, text) {
   var d = document.createElement('div');
   d.className = 'bubble';
   d.textContent = text;
-  d.style.left = (c.x + (c.name === 'him' ? 18 : -18)) + 'px';
+  d.style.left = (c.x + (c.name === 'him' ? -26 : 26)) + 'px';
   d.style.top = (c.y - c.h * 1.0) + 'px';
   el('ui').appendChild(d);
   setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 1600);
@@ -1386,11 +1355,33 @@ function drawChar(c, t, dt) {
     hop = -Math.sin(u * Math.PI) * c.h * 0.11;
     sq = 1 + Math.sin(u * Math.PI) * 0.045;
   }
+  // —— 主场景里的节拍舞蹈（蹦、摇、转圈、互相靠）——
+  var dy = 0, dx = 0, spin = 0, sy = 1, sx = 1;
+  var dance = (state.stage === 'show' || state.stage === 'finale' || state.stage === 'card');
+  if (dance) {
+    var bpm = (state.stage === 'finale' || state.stage === 'card') ? 76 : 128;
+    var ph = t * bpm / 60;
+    var b = Math.abs(Math.sin(ph * Math.PI));
+    dy = -b * c.h * 0.052 * idleAmp * (c.name === 'her' ? 1.15 : 1);
+    sway += Math.sin(ph * Math.PI / 2) * 0.075 * idleAmp;
+    sy = 1 + (0.5 - b) * 0.055 * idleAmp;
+    sx = 2 - sy;
+    var barPos = ((ph % 8) + 8) % 8;
+    if (barPos >= 4.0 && barPos < 5.0) {       // 第 4 拍一起转个圈
+      var u3 = barPos - 4.0;
+      spin = Math.PI * 2 * (u3 < 0.5 ? 2 * u3 * u3 : 1 - Math.pow(-2 * u3 + 2, 2) / 2);
+      dy -= Math.sin(u3 * Math.PI) * c.h * 0.06 * idleAmp;
+    }
+    if (barPos >= 2.0 && barPos < 3.0) {       // 第 2 拍互相靠一下
+      var u4 = barPos - 2.0;
+      dx += Math.sin(u4 * Math.PI) * c.h * 0.045 * idleAmp * (c.name === 'her' ? -1 : 1);
+    }
+  }
   var px = (c.x - W / 2) * 0.012 * pointer.x;
   ctx.save();
-  ctx.translate(c.x + px, c.y + bob + hop);
-  ctx.rotate(sway);
-  ctx.scale(1 + (1 - sq) * 0.55, sq);
+  ctx.translate(c.x + px + dx, c.y + bob + hop + dy);
+  ctx.rotate(sway + spin);
+  ctx.scale(sx * (1 + (1 - sq) * 0.55), sy * sq);
   // warm rim glow behind character
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
@@ -1443,6 +1434,14 @@ function draw() {
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, W, H);
 
+  // 缓慢的镜头呼吸（Ken Burns 感）
+  ctx.save();
+  var camAmp = state.reduce ? 0 : 1;
+  var zoom = 1 + 0.03 * (0.5 - 0.5 * Math.cos(t * 0.11)) * camAmp;
+  ctx.translate(W / 2, H * 0.56);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-W / 2 + Math.sin(t * 0.07) * 5 * camAmp, -H * 0.56);
+
   drawAurora(t);
   drawStars(t);
   drawMoon(t);
@@ -1457,6 +1456,7 @@ function draw() {
   drawChar(chars[1], t, frameDt);
   drawHearts();
   drawBokeh(t);
+  ctx.restore();
 
   // vignette
   if (sprites.vignette) {
@@ -1476,7 +1476,7 @@ function draw() {
    ===================================================================== */
 var lastTs = 0, frameDt = 0.016;
 var perfAcc = 0, perfN = 0;
-var heartTimer = 0, idleHopTimer = 3;
+var heartTimer = 0, bubbleTimer = 1.4, bubbleFlip = 0;
 var clockText = '';
 
 function adapt(dt) {
@@ -1569,6 +1569,17 @@ function update(dt) {
       });
     }
   }
+  if ((state.stage === 'show' || state.stage === 'finale') && !state.reduce) {
+    bubbleTimer -= dt;
+    if (bubbleTimer <= 0) {
+      bubbleTimer = state.stage === 'show' ? rand(2.2, 3.0) : rand(3.2, 4.2);
+      var cc = chars[bubbleFlip++ % 2];
+      var arr = cc.name === 'him' ? COPY.bubblesHim : COPY.bubblesHer;
+      showBubble(cc, arr[cc.bubbleIdx % arr.length]);
+      cc.bubbleIdx++;
+      spawnHearts(cc, 3);
+    }
+  }
   updateFireworks(dt);
   // flash overlay decay
   if (state.flashA > 0) state.flashA = Math.max(0, state.flashA - dt * 1.9);
@@ -1618,7 +1629,11 @@ function flashLater(ms, fn) { flashTimers.push(setTimeout(fn, ms)); }
 
 function showFlashCard(card, instant) {
   var fc = el('flashCard');
-  el('fcMain').textContent = card.main;
+  var img = el('fcImg');
+  if (card.img) { img.src = IMG_DUO; img.classList.remove('hidden'); }
+  else { img.classList.add('hidden'); }
+  el('fcMain').textContent = card.main || '';
+  el('fcMain').style.display = card.img ? 'none' : '';
   el('fcSub').textContent = card.sub || '';
   fc.className = 'flash-card v' + card.v + (card.stamp ? ' stamp' : '');
   fc.style.opacity = instant ? '1' : '';
@@ -1634,7 +1649,6 @@ function startFlash() {
   setTimeout(function () { hideLayer('intro'); }, 480);
   showLayer('flash');
   el('flashStage').classList.remove('hidden');
-  hideLayer('bossWrap');
   var seq = COPY.flash;
   var t = 0;
   for (var i = 0; i < seq.length; i++) {
@@ -1647,106 +1661,11 @@ function startFlash() {
     })(seq[i], t);
     t += seq[i].dur;
   }
-  flashLater(t + 60, function () { if (state.stage === 'flash') startBoss(); });
-}
-
-/* ---------- boss smash ---------- */
-var bossTimer = 0;
-function startBoss() {
-  state.stage = 'boss';
-  state.bossesCleared = 0;
-  hideLayer('flashStage');
-  showLayer('bossWrap');
-  var arena = el('bossArena');
-  arena.innerHTML = '';
-  var R = seedRand(88);
-  var pos = [[26, 24, -7, 0], [72, 32, 6, 0.5], [27, 68, 5, 0.9], [71, 76, -6, 0.3]];
-  // shuffle positions consistently by index (keep as designed)
-  for (var i = 0; i < COPY.bosses.length; i++) {
-    var b = COPY.bosses[i];
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'boss';
-    btn.setAttribute('data-boss', b.name);
-    btn.style.left = pos[i][0] + '%';
-    btn.style.top = pos[i][1] + '%';
-    btn.style.setProperty('--d', pos[i][3] + 's');
-    btn.innerHTML = '<span class="boss-inner"><span class="be">' + b.emoji + '</span><span class="bn">' + b.name + '</span></span>';
-    (function (button) {
-      button.addEventListener('pointerdown', function (ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        smashBoss(button, false);
-      });
-    })(btn);
-    arena.appendChild(btn);
-  }
-  clearTimeout(bossTimer);
-  bossTimer = setTimeout(function () {
-    if (state.stage !== 'boss') return;
-    var rest = arena.querySelectorAll('.boss:not(.dead)');
-    for (var j = 0; j < rest.length; j++) smashBoss(rest[j], true);
-    flashLater(520, function () {
-      if (state.stage !== 'boss') return;
-      showFlashCard(COPY.bossTimeUp, true);
-      flashLater(950, function () { if (state.stage === 'boss') showOutro(); });
-    });
-  }, 6800);
-}
-
-function smashBoss(btn, auto) {
-  if (!btn || btn.classList.contains('dead') || state.stage !== 'boss') return;
-  btn.classList.add('dead');
-  state.bossesCleared++;
-  var ar = el('bossArena').getBoundingClientRect();
-  var br = btn.getBoundingClientRect();
-  var cx = br.left - ar.left + br.width / 2;
-  var cy = br.top - ar.top + br.height / 2;
-  // pop text
-  var pt = document.createElement('div');
-  pt.className = 'pop-text';
-  pt.textContent = auto ? '清场！' : '拍飞！';
-  pt.style.left = cx + 'px'; pt.style.top = cy + 'px';
-  el('bossArena').appendChild(pt);
-  setTimeout(function () { if (pt.parentNode) pt.parentNode.removeChild(pt); }, 800);
-  // confetti glyphs
-  var glyphs = ['✦', '✧', '★', '♡', '♪', '✦', '✧'];
-  for (var i = 0; i < 8; i++) {
-    var c = document.createElement('span');
-    c.className = 'conf';
-    c.textContent = glyphs[Math.floor(rand(0, glyphs.length))];
-    c.style.left = cx + 'px'; c.style.top = cy + 'px';
-    var ang = rand(0, Math.PI * 2), dist = rand(50, 110);
-    c.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
-    c.style.setProperty('--dy', (Math.sin(ang) * dist - 30) + 'px');
-    c.style.setProperty('--r', rand(-180, 180) + 'deg');
-    c.style.color = ['#ffd94d', '#ff6b9c', '#5fe3ff', '#b79bff'][Math.floor(rand(0, 4))];
-    el('bossArena').appendChild(c);
-    (function (node) { setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 800); })(c);
-  }
-  if (!auto) sfxPop();
-  if (state.bossesCleared >= COPY.bosses.length) {
-    clearTimeout(bossTimer);
-    flashLater(420, function () {
-      if (state.stage !== 'boss') return;
-      showFlashCard(COPY.bossAllDown, true);
-      sfxChime();
-      launchAuto(); launchAuto();
-      flashLater(1050, function () { if (state.stage === 'boss') showOutro(); });
-    });
-  }
-}
-
-function showOutro() {
-  showFlashCard(COPY.flashOutro, true);
-  sfxWhoosh();
-  launchAuto(); launchAuto();
-  flashLater(1550, function () { if (state.stage === 'boss') endFlash(); });
+  flashLater(t + 80, function () { if (state.stage === 'flash') endFlash(); });
 }
 
 function endFlash() {
   clearFlashTimers();
-  clearTimeout(bossTimer);
   el('flash').classList.add('leave');
   setTimeout(function () {
     hideLayer('flash');
@@ -1779,8 +1698,8 @@ function enterFinale() {
   if (state.stage === 'finale' || state.stage === 'card') return;
   state.stage = 'finale';
   setCharTargets();
-  clearFlashTimers(); clearTimeout(bossTimer);
-  hideLayer('intro'); hideLayer('flash'); hideLayer('bossWrap');
+  clearFlashTimers();
+  hideLayer('intro'); hideLayer('flash'); hideLayer('flashStage');
   el('hud').classList.remove('on', 'near');
   el('hint').classList.remove('on');
   el('dayTag').classList.remove('on');
@@ -1900,9 +1819,6 @@ function applyDemo() {
     state.stage = 'flash';
     showLayer('flash');
     showFlashCard(COPY.flash[1], true);
-  } else if (d === 'boss') {
-    showLayer('flash');
-    startBoss();
   } else if (d === 'show') {
     enterShow(true);
   } else if (d === 'finale') {
@@ -2001,21 +1917,6 @@ function runSelfTest() {
     });
     return;
   }
-  if (demo === 'boss') {
-    var bs = document.querySelectorAll('.boss');
-    check('4 bosses', bs.length === 4, bs.length);
-    tap(bs[0], 0, 0); tap(bs[1], 0, 0);
-    check('bosses cleared 2', state.bossesCleared === 2, state.bossesCleared);
-    tap(bs[2], 0, 0); tap(bs[3], 0, 0);
-    check('bosses cleared 4', state.bossesCleared === 4, state.bossesCleared);
-    sleep(3600).then(function () {
-      check('boss flow ends in show', state.stage === 'show', 'stage=' + state.stage);
-      check('hud on after boss', el('hud').classList.contains('on'));
-      finish();
-    });
-    return;
-  }
-
   // ---- full flow from intro (audio failure fallback path) ----
   var OrigAC = window.AudioContext || window.webkitAudioContext;
   try { window.AudioContext = function () { throw new Error('no audio'); }; window.webkitAudioContext = undefined; } catch (e) {}
@@ -2026,16 +1927,9 @@ function runSelfTest() {
   sleep(80).then(function () {
     check('start→flash', state.stage === 'flash', 'stage=' + state.stage);
     check('audio fallback ok', audio.failed === true && audio.ctx === null, 'failed=' + audio.failed);
-    return sleep(4200);
+    return sleep(7600);
   }).then(function () {
-    check('flash→boss', state.stage === 'boss', 'stage=' + state.stage);
-    var bs = document.querySelectorAll('.boss');
-    check('boss buttons exist', bs.length === 4, bs.length);
-    for (var i = 0; i < bs.length; i++) tap(bs[i], 0, 0);
-    check('all bosses smashed', state.bossesCleared === 4, state.bossesCleared);
-    return sleep(3400);
-  }).then(function () {
-    check('boss→show', state.stage === 'show', 'stage=' + state.stage);
+    check('flash→show', state.stage === 'show', 'stage=' + state.stage);
     check('hud visible', el('hud').classList.contains('on'));
     check('countdown ticking', /^\d{2}$/.test(el('cdS').textContent), el('cdS').textContent);
     check('no overflow show', noOverflow());

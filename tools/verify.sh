@@ -26,11 +26,10 @@ run_case() {
 }
 
 for c in \
-  "10000|selftest=1&reduce=1" \
+  "11000|selftest=1&reduce=1" \
   "1500|selftest=1&reduce=1&demo=show&now=2026-12-31T23:59:50%2B08:00" \
   "8000|selftest=1&reduce=1&demo=finale&now=2027-01-01T00:00:30%2B08:00" \
   "1500|selftest=1&reduce=1&demo=card&now=2027-01-01T00:00:30%2B08:00" \
-  "5500|selftest=1&reduce=1&demo=boss&now=2026-12-31T23:59:50%2B08:00" \
   ; do
   run_case "${c%%|*}" "${c#*|}"
 done
