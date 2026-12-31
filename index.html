@@ -1819,6 +1819,10 @@ function applyDemo() {
     state.stage = 'flash';
     showLayer('flash');
     showFlashCard(COPY.flash[1], true);
+  } else if (d === 'flashimg') {
+    state.stage = 'flash';
+    showLayer('flash');
+    showFlashCard(COPY.flash[4], true);
   } else if (d === 'show') {
     enterShow(true);
   } else if (d === 'finale') {
