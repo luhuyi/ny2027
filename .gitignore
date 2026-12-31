@@ -1,0 +1,11 @@
+# raw portraits (privacy) - keep local only
+assets/him.jpg
+assets/her.jpg
+assets/duo.jpg
+assets/cut_him.png
+assets/cut_her.png
+shots/
+.chrome/
+.chrome-dbg/
+.chrome-shot/
+tools/__pycache__/
