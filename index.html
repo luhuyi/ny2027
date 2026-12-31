@@ -60,7 +60,7 @@
   .flash-card.v5 .fc-main{font-size:clamp(54px,16vw,92px);color:#fff3e6;text-shadow:0 0 30px rgba(255,95,149,.9),5px 6px 0 #ff5f95}
   .flash-card.v6 .fc-main{font-size:clamp(54px,16vw,92px);color:#ffe14d;text-shadow:0 0 34px rgba(255,210,80,.85),5px 6px 0 #b8395a}
   .flash-card.v7 .fc-main{font-size:clamp(46px,13.5vw,80px);color:#fff3d9;text-shadow:0 0 36px rgba(255,180,110,.8),5px 6px 0 rgba(255,95,149,.9)}
-  .flash-card.v8 .fc-img{display:block;width:min(52vw,230px);max-height:50vh;object-fit:cover;border-radius:16px;border:6px solid #fffdf8;box-shadow:0 16px 46px rgba(0,0,0,.55),0 0 0 1px rgba(180,140,90,.3);transform:rotate(-2.5deg);animation:imgWob 1.5s ease-in-out infinite alternate}
+  .flash-card.v8 .fc-img{display:block;width:min(74vw,310px);max-height:56vh;object-fit:cover;border-radius:16px;border:6px solid #fffdf8;box-shadow:0 16px 46px rgba(0,0,0,.55),0 0 0 1px rgba(180,140,90,.3);transform:rotate(-2.5deg);animation:imgWob 1.5s ease-in-out infinite alternate}
   @keyframes imgWob{from{transform:rotate(-3.2deg) translateY(-3px) scale(1)}to{transform:rotate(1.8deg) translateY(4px) scale(1.025)}}
   .flash-card.v8 .fc-sub{margin-top:22px;font-family:var(--serif);font-size:clamp(18px,5.4vw,23px);font-weight:700;letter-spacing:.12em;color:#fff6e2;text-shadow:0 0 18px rgba(255,120,160,.85),3px 3px 0 #b8395a}
 
@@ -114,6 +114,16 @@
   #replay{pointer-events:auto;cursor:pointer;border:1px dashed rgba(160,116,70,.55);background:rgba(255,255,255,.5);color:#8a5a3a;font-size:11px;letter-spacing:.08em;padding:5px 12px;border-radius:999px;font-family:var(--sans)}
   #replay:active{transform:scale(.95)}
   .card-foot .tip2{font-size:10px;color:#a98b72;letter-spacing:.08em}
+  #finale{transition:opacity .8s ease,transform .7s cubic-bezier(.2,.9,.25,1);transform-origin:50% 0}
+  #finale.compact{transform:translateY(-2.2vh) scale(.6)}
+  #card{width:min(94vw,420px)}
+  .postcard{flex:none;width:auto;max-width:none;align-self:center;margin:0 auto;padding:6px 6px 4px;transform:rotate(-1.2deg)}
+  .postcard img{height:37vh;width:auto;max-width:100%;aspect-ratio:auto;object-fit:contain}
+  .postcard figcaption{font-size:9.5px}
+  .letter{margin-top:11px}
+  .letter p{font-size:13px;line-height:1.85;margin-bottom:4px}
+  .letter h2{margin-bottom:6px}
+  .card-foot{margin-top:7px}
 
   @media (max-height:640px){
     #intro{padding-top:calc(env(safe-area-inset-top,0px) + 9vh)}
@@ -124,11 +134,11 @@
     .intro-tip{margin-top:9px;font-size:10.5px;text-shadow:0 1px 8px rgba(0,0,0,.75)}
   }
   @media (max-width:340px){
-    .card-paper{padding:18px 12px 10px}
-    .card-row{gap:10px}
-    .postcard{flex-basis:34%}
-    .letter p{font-size:12px;line-height:1.8}
-    .letter h2{font-size:15px;letter-spacing:0}
+    .card-paper{padding:16px 12px 9px}
+    .postcard img{height:31vh}
+    .letter{margin-top:9px}
+    .letter p{font-size:12px;line-height:1.72;margin-bottom:2px}
+    .letter h2{font-size:15px;letter-spacing:0;margin-bottom:4px}
   }
   @media (prefers-reduced-motion:reduce){
     .intro-title span,.btn-start,.cd-time i{animation:none}
@@ -170,13 +180,11 @@
   <section id="card" aria-label="新年明信片">
     <div class="card-paper">
       <div class="tape"></div>
-      <div class="card-row">
-        <figure class="postcard">
-          <img id="duoImg" alt="手绘合照">
-          <figcaption id="duoCap">2026.12.31 — 2027.01.01</figcaption>
-        </figure>
-        <div class="letter" id="letter"></div>
-      </div>
+      <figure class="postcard">
+        <img id="duoImg" alt="手绘合照">
+        <figcaption id="duoCap">2026.12.31 — 2027.01.01</figcaption>
+      </figure>
+      <div class="letter" id="letter"></div>
       <div class="card-foot">
         <button id="replay" type="button">↻ 再看一遍</button>
         <span class="tip2">轻点夜空还能放烟花</span>
@@ -262,6 +270,7 @@ var state = {
   flashA: 0,               // white flash overlay
   topBandOnly: false,
   cardShown: false,
+  frozen: false,
   started: false,
   taps: 0,
   lastSec: -1
@@ -1345,7 +1354,8 @@ function drawChar(c, t, dt) {
   ctx.restore();
 
   var idle = Math.sin(t * 1.7 + c.phase);
-  var idleAmp = state.reduce ? 0.35 : 1;
+  var idleAmp = frozen ? 0 : (state.reduce ? 0.35 : 1);
+  var frozen = state.stage === 'card' && state.frozen;
   var sway = idle * 0.016 * idleAmp + c.lean;
   var bob = idle * 2.2 * idleAmp;
   var hop = 0, sq = 1;
@@ -1357,7 +1367,7 @@ function drawChar(c, t, dt) {
   }
   // —— 主场景里的节拍舞蹈（蹦、摇、转圈、互相靠）——
   var dy = 0, dx = 0, spin = 0, sy = 1, sx = 1;
-  var dance = (state.stage === 'show' || state.stage === 'finale' || state.stage === 'card');
+  var dance = !frozen && (state.stage === 'show' || state.stage === 'finale' || state.stage === 'card');
   if (dance) {
     var bpm = (state.stage === 'finale' || state.stage === 'card') ? 76 : 128;
     var ph = t * bpm / 60;
@@ -1367,10 +1377,9 @@ function drawChar(c, t, dt) {
     sy = 1 + (0.5 - b) * 0.055 * idleAmp;
     sx = 2 - sy;
     var barPos = ((ph % 8) + 8) % 8;
-    if (barPos >= 4.0 && barPos < 5.0) {       // 第 4 拍一起转个圈
+    if (barPos >= 4.0 && barPos < 5.0) {       // 第 4 拍一起高跳一下（不转圈）
       var u3 = barPos - 4.0;
-      spin = Math.PI * 2 * (u3 < 0.5 ? 2 * u3 * u3 : 1 - Math.pow(-2 * u3 + 2, 2) / 2);
-      dy -= Math.sin(u3 * Math.PI) * c.h * 0.06 * idleAmp;
+      dy -= Math.sin(u3 * Math.PI) * c.h * 0.075 * idleAmp;
     }
     if (barPos >= 2.0 && barPos < 3.0) {       // 第 2 拍互相靠一下
       var u4 = barPos - 2.0;
@@ -1436,7 +1445,7 @@ function draw() {
 
   // 缓慢的镜头呼吸（Ken Burns 感）
   ctx.save();
-  var camAmp = state.reduce ? 0 : 1;
+  var camAmp = (state.reduce || (state.stage === 'card' && state.frozen)) ? 0 : 1;
   var zoom = 1 + 0.03 * (0.5 - 0.5 * Math.cos(t * 0.11)) * camAmp;
   ctx.translate(W / 2, H * 0.56);
   ctx.scale(zoom, zoom);
@@ -1549,13 +1558,13 @@ function update(dt) {
         launchAuto(false);
         FW.nextAuto = rand(1.4, 2.3);
       }
-    } else if (state.stage === 'card' && FW.nextAuto <= 0) {
+    } else if (state.stage === 'card' && !state.frozen && FW.nextAuto <= 0) {
       launchAuto(true);
       FW.nextAuto = rand(1.5, 2.6);
     }
   }
   // hearts between the two at finale
-  if (state.stage === 'finale' || state.stage === 'card') {
+  if ((state.stage === 'finale' || state.stage === 'card') && !state.frozen) {
     heartTimer -= dt;
     if (heartTimer <= 0) {
       heartTimer = rand(0.45, 0.8);
@@ -1569,7 +1578,7 @@ function update(dt) {
       });
     }
   }
-  if ((state.stage === 'show' || state.stage === 'finale') && !state.reduce) {
+  if ((state.stage === 'show' || state.stage === 'finale') && !state.reduce && !state.frozen) {
     bubbleTimer -= dt;
     if (bubbleTimer <= 0) {
       bubbleTimer = state.stage === 'show' ? rand(2.2, 3.0) : rand(3.2, 4.2);
@@ -1693,7 +1702,7 @@ function enterShow(instant) {
 }
 
 /* ---------- finale ---------- */
-var cardTimer = 0;
+var cardTimer = 0, freezeTimer = 0;
 function enterFinale() {
   if (state.stage === 'finale' || state.stage === 'card') return;
   state.stage = 'finale';
@@ -1730,8 +1739,10 @@ function showCard() {
   state.stage = 'card';
   state.cardShown = true;
   state.topBandOnly = true;
+  state.frozen = false;
   state.flashA = 0.75;
   sfxShutter();
+  el('finale').classList.add('compact');
   el('card').classList.add('on');
   setCharTargets();
   // re-run letter stagger animation
@@ -1739,12 +1750,18 @@ function showCard() {
   letEl.querySelectorAll('h2,p,.sign').forEach(function (n) {
     n.style.animation = 'none'; void n.offsetWidth; n.style.animation = '';
   });
+  clearTimeout(freezeTimer);
+  freezeTimer = setTimeout(function () {
+    if (state.stage === 'card') state.frozen = true;   // 最后定格
+  }, 2400);
 }
 
 function replayEnding() {
   if (state.stage !== 'card') return;
   el('card').classList.remove('on');
+  el('finale').classList.remove('compact');
   state.stage = 'finale';
+  state.frozen = false;
   state.topBandOnly = false;
   FW.finaleStart = tSec;
   FW.nextAuto = 0.1;
